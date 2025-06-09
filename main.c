@@ -12,11 +12,11 @@
 #include <string.h>
 
 struct Divvy_Station {
-    char Station_ID[50];
+    char* Station_ID;
     int Capacity;
     double Latitude;
     double Longtitude;
-    char Name[50];
+    char* Name;
 };
 struct Divvy_ALL_Stations {
     struct Divvy_Station* Divvy_Station;
@@ -24,12 +24,12 @@ struct Divvy_ALL_Stations {
 };
 
 struct Divvy_Bike_Trip {
-    char Trip_ID[50];
-    char Bike_ID[50];
-    char Start_Station_ID[50];
-    char End_Station_ID[50];
-    int Trip_Duraction[50];
-    char Start_Time[50];
+    char* Trip_ID;
+    char* Bike_ID;
+    char* Start_Station_ID;
+    char* End_Station_ID;
+    int Trip_Duraction;
+    char* Start_Time;
 };
 
 struct Divvy_ALL_Bike_Trips {
@@ -52,6 +52,7 @@ static void Stats_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips, stru
 
     printf("total bike capacity: %d\n",bike_capacity_counter);
 }
+
 
 //
 // Analyzes Bike Trip and paces into one of the 5 categories based on durations.
@@ -87,6 +88,35 @@ static void Durations_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips){
     printf("trips > 5 hrs: %d\n",above_5hrs_counter);
 }
 
+//
+// Analyse the hour of start ride time. Add it up per each hour increment
+//
+
+struct Histogram_Start_Time {
+    int hour;
+    int count;
+};
+
+static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
+    struct Histogram_Start_Time* Histogram_Start_Time = (struct Histogram_Start_Time*) malloc(24 * sizeof(struct Histogram_Start_Time));
+    // Initiliaze hours and counts
+    for (int i = 0; i < 24; i++) {
+        Histogram_Start_Time->hour = i;
+        Histogram_Start_Time->count = 0;
+    }
+    // Go through all start time and count accordingly
+    for (int i = 0; i < Divvy_ALL_Bike_Trips->Total_Trips; i++) {
+        char* start_hour = Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Start_Time;
+        // Access the hour only
+        char* hour_only = strtok(start_hour, ":"); // DOUBLE CHECK LATER IF USED RIGHT
+        int hour_only_int = (int) hour_only;
+        Histogram_Start_Time[hour_only_int].count + 1; // Access the Add into it
+
+    // Go through historgram and print out hours and the counts    
+    for (int i = 0; i < 24; i++) {
+        print("%d : %d \n", Histogram_Start_Time[i].hour,Histogram_Start_Time[i].count);}
+    }
+}
 
 int main() {
     
