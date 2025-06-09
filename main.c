@@ -124,14 +124,14 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
 //
 // Given a latiude, longtitude, and miles scope, return the stations nearby from nearest to farthest. If non found, print 'none found'
 //
-struct Distance_N_Station_Name {
+struct Distance_N_Station_Name { // Help with keeping everything when sorting
     int Distance;
     char* Station_Name;
     char* Station_ID;
 
 };
 
-static int compare_function(const void* x, const void* y) {
+static int compare_function(const void* x, const void* y) { // sorting function
             struct Distance_N_Station_Name* A = *((struct Distance_N_Station_Name**) x);
             struct Distance_N_Station_Name* B = *((struct Distance_N_Station_Name**) y); 
 
@@ -172,11 +172,10 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double 
 }
 
 //
-// List all station in alphabetical order by name. Inlcude name, Station Id, position (lat, lot), capacity, and total number of bike trip where this station is the start or ending station (if start==end, then count as 1 trip)
+// Sort all station in alphabetical order by name. Include name, Station Id, position (lat, lot), capacity, and total number of bike trip where this station is the start or ending station (if start==end, then count as 1 trip)
 //
 
-// Help with sorting it out
-struct Stations_Info {
+struct Stations_Info { // Help with sorting it out
     char* Station_Name;
     char* Station_ID;
     double Latitude;
@@ -185,7 +184,14 @@ struct Stations_Info {
     int Total_Bikes;
 };
 
-static void Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
+static int stations_compare_function(const void* x, const void* y) { // sorting function
+            struct Stations_Info* A = *((struct Stations_Info**) x);
+            struct Stations_Info* B = *((struct Stations_Info**) y); 
+
+            return strcmp(A->Station_Name,B->Station_Name);
+};
+
+static struct Stations_Info* All_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
     struct Stations_Info* Stations_Info = (struct Stations_Info*) malloc( Divvy_ALL_Stations->Total_Station * sizeof(struct Stations_Info));
 
     for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
@@ -227,11 +233,50 @@ static void Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struc
             }
             if ((End_Check == 0 || Start_Check == 0) && same == true) { 
                 Stations_Info[i].Total_Bikes = Stations_Info[i].Total_Bikes + 1;
-            }            
+            }}
     }
+    // Sort Station
+    qsort(Stations_Info, Divvy_ALL_Stations->Total_Station, sizeof(struct Stations_Info), stations_compare_function);
 
-    }
+    return Stations_Info;
 }
+
+//
+// Print all station in alphabetical order by name. Include name, Station Id, position (lat, lot), capacity, and total number of bike trip
+//
+
+static void Print_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
+    // Return the ordered Station
+    struct Stations_Info* Stations_Info = All_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);
+
+    // Print each station
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station;i++) {
+        printf("%s (%s) @ (%f, %f), %d capacity, %d trips\n",Stations_Info[i].Station_Name, Stations_Info[i].Station_ID,Stations_Info[i].Latitude,Stations_Info[i].Longtitude,Stations_Info[i].Capacity,Stations_Info[i].Total_Bikes);}
+}
+
+
+//
+// Performs a case-sensitive search of the station (given by the user). Assume intput is only one word.
+//
+static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
+    // Return the ordered Station
+    struct Stations_Info* Stations_Info = All_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);
+
+    char input[256]; // DOUBLE CHECK due to array use
+    scanf("%s", input); // Take in input
+
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
+        char* found = strstr(Stations_Info[i].Station_Name, input); 
+        if (found != NULL) { // If found, then good to print
+            printf("%s (%s) @ (%f, %f), %d capacity, %d trips\n",Stations_Info[i].Station_Name, Stations_Info[i].Station_ID,Stations_Info[i].Latitude,Stations_Info[i].Longtitude,Stations_Info[i].Capacity,Stations_Info[i].Total_Bikes);}
+        }
+}
+
+
+
+
+
+
 
 int main() {
     
