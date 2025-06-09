@@ -171,6 +171,68 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double 
             print("station %s (%s): %f miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);}}
 }
 
+//
+// List all station in alphabetical order by name. Inlcude name, Station Id, position (lat, lot), capacity, and total number of bike trip where this station is the start or ending station (if start==end, then count as 1 trip)
+//
+
+// Help with sorting it out
+struct Stations_Info {
+    char* Station_Name;
+    char* Station_ID;
+    double Latitude;
+    double Longtitude;
+    int Capacity;
+    int Total_Bikes;
+};
+
+static void Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
+    struct Stations_Info* Stations_Info = (struct Stations_Info*) malloc( Divvy_ALL_Stations->Total_Station * sizeof(struct Stations_Info));
+
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
+        Stations_Info[i].Total_Bikes = 0; // Intiliazed 0
+    }
+
+    // Go through each Station
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
+        Stations_Info[i].Station_Name = Divvy_ALL_Stations->Divvy_Station[i].Name;
+        Stations_Info[i].Station_ID = Divvy_ALL_Stations->Divvy_Station[i].Station_ID;
+        Stations_Info[i].Latitude = Divvy_ALL_Stations->Divvy_Station[i].Latitude;
+        Stations_Info[i].Longtitude = Divvy_ALL_Stations->Divvy_Station[i].Longtitude;
+        Stations_Info[i].Capacity = Divvy_ALL_Stations->Divvy_Station[i].Capacity;
+
+        // Go through each Bike Trip to count the start/end station trip
+        for (int trip_num = 0; trip_num < Divvy_ALL_Bike_Trips->Total_Trips; trip_num++) {
+            char* Trip_End_Station  = Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[trip_num].End_Station_ID;
+            char* Trip_Start_Station = Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[trip_num].Start_Station_ID;
+            char* Current_Station =  Divvy_ALL_Stations->Divvy_Station[i].Station_ID;
+
+            // Check whether the station matches the trip start/end station
+            int Start_Check = strcmp(Current_Station,Trip_Start_Station);
+            int End_Check = strcmp(Current_Station,Trip_End_Station);
+
+            // Check if the Trip end and start station is the same
+            bool same = false;
+            int Same_Check = strcmp(Trip_End_Station,Trip_Start_Station); 
+            if (Same_Check == 0) {
+                same = true;
+            }
+
+            // Add count to total bikes if the station is the same
+            // Account for if End_Station == Start_Station, then only count it one
+            if (Start_Check == 0 && same == false) { 
+                Stations_Info[i].Total_Bikes = Stations_Info[i].Total_Bikes + 1;
+            }
+            if (End_Check == 0 && same == false) {
+                Stations_Info[i].Total_Bikes = Stations_Info[i].Total_Bikes + 1;
+            }
+            if ((End_Check == 0 || Start_Check == 0) && same == true) { 
+                Stations_Info[i].Total_Bikes = Stations_Info[i].Total_Bikes + 1;
+            }            
+    }
+
+    }
+}
+
 int main() {
     
   char station_filename[256];  
