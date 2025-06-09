@@ -9,7 +9,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <string.h>
+
+#include "dist.h"
 
 struct Divvy_Station {
     char* Station_ID;
@@ -116,6 +119,56 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
     for (int i = 0; i < 24; i++) {
         print("%d : %d \n", Histogram_Start_Time[i].hour,Histogram_Start_Time[i].count);}
     }
+}
+
+//
+// Given a latiude, longtitude, and miles scope, return the stations nearby from nearest to farthest. If non found, print 'none found'
+//
+struct Distance_N_Station_Name {
+    int Distance;
+    char* Station_Name;
+    char* Station_ID;
+
+};
+
+static int compare_function(const void* x, const void* y) {
+            struct Distance_N_Station_Name* A = *((struct Distance_N_Station_Name**) x);
+            struct Distance_N_Station_Name* B = *((struct Distance_N_Station_Name**) y); 
+
+            if (A->Distance < B->Distance) {
+                return -1;}
+            else if (A->Distance > B->Distance){
+                return 1;}
+            else {
+                return 0;}
+};
+
+static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double lat, double lon, double scope) {
+    bool station_found = false;
+    struct Distance_N_Station_Name* nearby_stations = (int*) malloc(Divvy_ALL_Stations->Total_Station * sizeof(struct Distance_N_Station_Name));
+    int nearby_stations_index = 0;
+
+    // Go through each station to find distance. If matches scope, then add to Distance_N_Station_Name
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station;i++ ) {
+        double distance = distBetween2Points(Divvy_ALL_Stations->Divvy_Station[i].Latitude, Divvy_ALL_Stations->Divvy_Station[i].Longtitude, lat, lon);
+        if (distance <= scope) {
+            nearby_stations[nearby_stations_index].Distance = distance;
+            nearby_stations[nearby_stations_index].Station_Name =  Divvy_ALL_Stations->Divvy_Station[i].Name;
+            nearby_stations[nearby_stations_index].Station_ID = Divvy_ALL_Stations->Divvy_Station[i].Station_ID;
+            station_found = true;
+            nearby_stations_index++;}}
+
+    printf("The following stations are within %f of (%f,%f)",scope,lat,lon);
+    if (station_found == false) { // None if found
+        printf("none found");}
+
+    else {
+        // Sort values from nearest to farthest
+        qsort(nearby_stations, nearby_stations_index, sizeof(struct Distance_N_Station_Name), compare_function);
+
+        // Print the station and the distance
+        for (int i = 0; i < nearby_stations_index; i++) {
+            print("station %s (%s): %f miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);}}
 }
 
 int main() {
