@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <string.h>
+#include <unistd.h> 
 
 #include "dist.h"
 
@@ -298,7 +299,7 @@ enum Station_Text_Type {
 
 static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filename) {
     struct Divvy_ALL_Stations* Divvy_ALL_Stations = (struct Divvy_ALL_Stations*) malloc(sizeof(struct Divvy_ALL_Stations));
-    Divvy_ALL_Stations->Divvy_Station = (struct Divvy_Station*) malloc(sizeof(struct Divvy_Station));
+    Divvy_ALL_Stations->Divvy_Station = (struct Divvy_Station*) malloc(10 * sizeof(struct Divvy_Station));
     Divvy_ALL_Stations->Capacity = 10;
     Divvy_ALL_Stations->Total_Station = 0;
 
@@ -311,17 +312,27 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
     int index_tracker = 0;
 
     while (!feof(station_infile)) {
+        // char* file_value = NULL;
+        // char* name_value = NULL;
         char* file_value = (char*) malloc(256*sizeof(char));
+        int is_valid;
+        size_t len = 0;
+        if (file_tracker == Name) {
+            // getline(&name_value,&len,station_infile); }
+            fgets(file_value,256,station_infile);}
+        else {    
+            file_value = (char*) malloc(256*sizeof(char));
+            is_valid = fscanf(station_infile,"%s", file_value);}
 
-        int is_valid  = fscanf(station_infile,"%s", file_value);
+        // int is_valid  = fscanf(station_infile,"%s", file_value);
         if (is_valid == 0) {
             printf("ERROR: scan is unsuccessful");
             break;}
 
         // If running out of space, double capcity and reallocate
         if (index_tracker == Divvy_ALL_Stations->Capacity ) {
-            Divvy_ALL_Stations = realloc(Divvy_ALL_Stations, Divvy_ALL_Stations->Capacity*2);
             Divvy_ALL_Stations->Capacity = Divvy_ALL_Stations->Capacity * 2;
+            Divvy_ALL_Stations->Divvy_Station = realloc(Divvy_ALL_Stations->Divvy_Station, Divvy_ALL_Stations->Capacity*sizeof(struct Divvy_Station));
         }   
 
         if (file_tracker == Station_ID) { // Station ID
@@ -383,7 +394,9 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
 
     while (!feof(trip_infile)) {
         char* file_value = (char*) malloc(256*sizeof(char));
-        int is_valid  = fscanf(trip_infile,"%s", file_value);
+
+        int is_valid = fscanf(trip_infile,"%s", file_value);
+
         if (is_valid == 0) {
             printf("ERROR: scan is unsuccessful");
             break;}
@@ -391,7 +404,7 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
         // If running out of space, double capcity and reallocate
         if (index_tracker >= Divvy_ALL_Bike_Trips->Capacity ) {
             Divvy_ALL_Bike_Trips->Capacity = Divvy_ALL_Bike_Trips->Capacity * 2;
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = realloc(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip, Divvy_ALL_Bike_Trips->Capacity);
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = realloc(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip, Divvy_ALL_Bike_Trips->Capacity*sizeof(struct Divvy_Bike_Trip));
         }   
 
         if (file_tracker == Trip_ID) { 
