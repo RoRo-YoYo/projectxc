@@ -7,7 +7,136 @@
 // << CS211 >>
 // << Spring 2025 >>
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Divvy_Station {
+    char Station_ID[50];
+    int Capacity;
+    double Latitude;
+    double Longtitude;
+    char Name[50];
+};
+struct Divvy_ALL_Stations {
+    struct Divvy_Station* Divvy_Station;
+    int Total_Station;
+};
+
+struct Divvy_Bike_Trip {
+    char Trip_ID[50];
+    char Bike_ID[50];
+    char Start_Station_ID[50];
+    char End_Station_ID[50];
+    int Trip_Duraction[50];
+    char Start_Time[50];
+};
+
+struct Divvy_ALL_Bike_Trips {
+    struct Divvy_Bike_Trip* Divvy_Bike_Trip;
+    int Total_Trips;
+};
+
+//
+// Access total for bike trip and stations, calculate bike capacity, and print these
+//
+
+static void Stats_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips, struct Divvy_ALL_Stations* Divvy_ALL_Stations){
+    printf("station: %d\n",Divvy_ALL_Stations->Total_Station);
+    printf("trips: %d\n",Divvy_ALL_Bike_Trips->Total_Trips);
+
+    int bike_capacity_counter = 0;
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++ ) {
+        bike_capacity_counter = bike_capacity_counter + Divvy_ALL_Stations->Divvy_Station[i].Capacity;
+    }
+
+    printf("total bike capacity: %d\n",bike_capacity_counter);
+}
+
+//
+// Analyzes Bike Trip and paces into one of the 5 categories based on durations.
+// 
+static void Durations_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips){
+    int below_30_min_counter = 0;
+    int between_30_min_N_60_min_counter = 0;
+    int between_1hrs_N_2hrs_counter = 0;
+    int between_2hrs_N_5hrs_counter = 0;
+    int above_5hrs_counter = 0;
+
+    for (int i = 0; i < Divvy_ALL_Bike_Trips->Total_Trips; i++ ) {
+        int duration = Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Trip_Duraction;
+        if (duration <= 1800) {
+            below_30_min_counter = below_30_min_counter + 1;}
+
+        else if (duration > 1800 && duration <= (60*60)) {
+            between_30_min_N_60_min_counter = between_30_min_N_60_min_counter + 1;}
+
+        else if (duration > (60*60) && duration <= (2*60*60)) {
+            between_1hrs_N_2hrs_counter = between_1hrs_N_2hrs_counter + 1;}
+
+        else if (duration > (2*60*60) && duration <= (5*60*60)) {
+            between_2hrs_N_5hrs_counter = between_2hrs_N_5hrs_counter + 1;}
+
+        else if (duration > (5*60*60)) {
+            above_5hrs_counter = above_5hrs_counter + 1;}}
+
+    printf("trips <= 30 mins: %d\n",below_30_min_counter);
+    printf("trips 30..60 mins: %d\n",between_30_min_N_60_min_counter);
+    printf("trips 1-2 hrs: %d\n",between_1hrs_N_2hrs_counter);
+    printf("trips 2-5 hrs: %d\n",between_2hrs_N_5hrs_counter);
+    printf("trips > 5 hrs: %d\n",above_5hrs_counter);
+}
+
+
 int main() {
     
-    
+  char station_filename[256];  
+  scanf("%s", station_filename);
+  FILE *station_infile = fopen(station_filename,"r"); // open file
+  if (station_infile == NULL) {
+    printf("ERROR: File unable to be open Divvy Station file");
+    return 0;}
+
+
+  char trip_filename[256];  
+  scanf("%s", trip_filename);
+  FILE *trip_infile = fopen(trip_filename,"r"); // open file
+  if (trip_infile == NULL) {
+    printf("ERROR: File unable to be open Divvy Trip file");
+    return 0;}    
+
+    int is_end_command = 1;
+    while (is_end_command != 0) {
+        printf("Enter command (# to stop)>\n");
+        char* command = (char*) malloc(20 * sizeof(char)); // Allocate for command
+        scanf("%s",command);
+        is_end_command = strcmp("mn",command);
+        int is_stats_command = strcmp("stats",command);
+        int is_durations_command = strcmp("durations",command);
+        int is_starting_command = strcmp("starting",command);
+        int is_nearme_command = strcmp("nearme",command);
+        int is_stations_command = strcmp("stations",command);
+        int is_find_park_command = strcmp("find park",command);
+
+        if (is_stats_command == 0) {
+
+        }
+
+        else if (is_durations_command == 0){
+
+        }
+        else if (is_starting_command == 0) {
+
+        }
+        else if (is_nearme_command == 0) {
+
+        }
+        else if (is_stations_command == 0) {
+
+        }
+        else if (is_find_park_command == 0) {
+
+        }
+    }
+
 }
