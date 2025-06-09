@@ -107,8 +107,8 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
     struct Histogram_Start_Time* Histogram_Start_Time = (struct Histogram_Start_Time*) malloc(24 * sizeof(struct Histogram_Start_Time));
     // Initiliaze hours and counts
     for (int i = 0; i < 24; i++) {
-        Histogram_Start_Time->hour = i;
-        Histogram_Start_Time->count = 0;
+        Histogram_Start_Time[i].hour = i;
+        Histogram_Start_Time[i].count = 0;
     }
     // Go through all start time and count accordingly
     for (int i = 0; i < Divvy_ALL_Bike_Trips->Total_Trips; i++) {
@@ -116,12 +116,12 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
         // Access the hour only
         char* hour_only = strtok(start_hour, ":"); // DOUBLE CHECK LATER IF USED RIGHT
         int hour_only_int = atoi(hour_only);
-        Histogram_Start_Time[hour_only_int].count = Histogram_Start_Time[hour_only_int].count + 1; // Access the Add into it
+        Histogram_Start_Time[hour_only_int].count = Histogram_Start_Time[hour_only_int].count + 1;} // Access the Add into it
 
     // Go through historgram and print out hours and the counts    
     for (int i = 0; i < 24; i++) {
-        printf("%d : %d \n", Histogram_Start_Time[i].hour,Histogram_Start_Time[i].count);}
-    }
+        printf("%d : %d \n", Histogram_Start_Time[i].hour, Histogram_Start_Time[i].count);}
+    
 }
 
 //
@@ -471,7 +471,7 @@ int main() {
             Durations_Helper(Divvy_ALL_Bike_Trips);
         }
         else if (is_starting_command == 0) {
-            NULL;
+            Starting_Helper(Divvy_ALL_Bike_Trips);
         }
         else if (is_nearme_command == 0) {
             NULL;
