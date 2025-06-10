@@ -404,14 +404,21 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
 
 
         if (file_tracker == Name) {
-            fgets(file_value,256,station_infile);}
+            if (fgets(file_value,256,station_infile) == NULL) {
+                free(file_value);
+                continue;}
+        }
         else {    
             is_valid = fscanf(station_infile,"%s", file_value);}
+
+        if (is_valid == 0 ){
+            free(file_value);
+            continue;
+        }    
 
         int length = strlen(file_value);
         length = length + 1; // Plus 1 for null terminator
 
-        // int is_valid  = fscanf(station_infile,"%s", file_value);
         if (is_valid == 0) {
             printf("ERROR: scan is unsuccessful");
             break;}
@@ -452,8 +459,11 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
             index_tracker++; // Increase to move to next struct
             Divvy_ALL_Stations->Total_Station++; // increase size
         }   
+        else {
+            free(file_value); 
+        }
     } 
-    
+    fclose(station_infile);
     return Divvy_ALL_Stations;
 }
 
@@ -668,6 +678,7 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
             free(file_value); // free since not use at all
         }
     } 
+    fclose(trip_infile);
     return Divvy_ALL_Bike_Trips;
 }
 
@@ -708,8 +719,6 @@ int main() {
             Starting_Helper(Divvy_ALL_Bike_Trips);
         }
         else if (is_nearme_command == 0) {
-            // Get the other values
-
             double lat, lon, scope;
             int read = scanf("%lf %lf %lf", &lat, &lon, &scope);
             if (read != 3) {
