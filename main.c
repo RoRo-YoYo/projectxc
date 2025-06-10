@@ -288,7 +288,9 @@ static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, 
     // Return the ordered Station
     struct Stations_Info* Stations_Info = All_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);
 
-    char input[256]; // DOUBLE CHECK due to array use
+    char* input = (char*) malloc (256 * sizeof(char));  // Use dynamic array as required
+
+    // char input[256]; // DOUBLE CHECK due to array use
 
     scanf("%s", input); // Take in input
     bool found_bool = false;
@@ -305,9 +307,9 @@ static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, 
             // Not freeing inner of Stations_Info due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
         }
     if ( found_bool == false) { // If none if found, print none found
-        printf("none found\n#");
+        printf("none found\n");
     }    
-        
+    free(input); // free allocation input
     free(Stations_Info);  // Free container
 }
 
