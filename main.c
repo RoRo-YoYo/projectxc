@@ -522,6 +522,33 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
     return Divvy_ALL_Bike_Trips;
 }
 
+//
+// Free memory allocated to Divvy_ALL_Stations
+//
+static void Free_Divvy_ALL_Stations(struct Divvy_ALL_Stations* Divvy_ALL_Stations){
+    for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
+        free(Divvy_ALL_Stations->Divvy_Station[i].Station_ID);
+        free(Divvy_ALL_Stations->Divvy_Station[i].Name);     
+    }
+
+    free(Divvy_ALL_Stations->Divvy_Station);
+    free(Divvy_ALL_Stations);
+}    
+//
+// Free memory allocated to Divvy_ALL_Bike_Trips
+//
+static void Free_Divvy_ALL_Bike_Trips(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips){
+    for (int i = 0; i < Divvy_ALL_Bike_Trips->Total_Trips; i++) {
+        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Bike_ID);
+        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Trip_ID);
+        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Start_Station_ID);
+        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].End_Station_ID);
+        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Start_Time);
+    }
+
+    free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip);
+    free(Divvy_ALL_Bike_Trips);
+}  
 int main() {
     
   char* station_filename = (char*) malloc (256 * sizeof(char));  // Use dynamic array as required
@@ -530,16 +557,14 @@ int main() {
   struct Divvy_ALL_Stations* Divvy_ALL_Stations = Divvy_ALL_Stations_Helper(station_filename);
   if (Divvy_ALL_Stations == NULL) { // If failed, exit
     free(station_filename);
-    return 0;
-  }
+    return 0;}
 
   char* trip_filename = (char*) malloc (256 * sizeof(char));  // Use dynamic array as required
   scanf("%s", trip_filename);
   struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = Divvy_ALL_Bikes_Helper(trip_filename);
   if (Divvy_ALL_Bike_Trips == NULL){ // If failed, exit
     free(trip_filename);
-    return 0;
-  }
+    return 0;}
 
     int is_end_command = 1; // Initiliaze to some number
     while (is_end_command != 0) {
@@ -556,15 +581,14 @@ int main() {
         free(command); // Free for next use
 
         if (is_stats_command == 0) {
-            Stats_Helper(Divvy_ALL_Bike_Trips, Divvy_ALL_Stations);
-        }
+            Stats_Helper(Divvy_ALL_Bike_Trips, Divvy_ALL_Stations);}
 
         else if (is_durations_command == 0){
-            Durations_Helper(Divvy_ALL_Bike_Trips);
-        }
+            Durations_Helper(Divvy_ALL_Bike_Trips);}
+
         else if (is_starting_command == 0) {
-            Starting_Helper(Divvy_ALL_Bike_Trips);
-        }
+            Starting_Helper(Divvy_ALL_Bike_Trips);}
+
         else if (is_nearme_command == 0) {
             double lat, lon, scope;
             int read = scanf("%lf %lf %lf", &lat, &lon, &scope);
@@ -572,35 +596,18 @@ int main() {
                 printf("FAILED");}
             else {
                 // printf("Scanned: %d values — lat = %lf, lon = %lf, scope = %lf\n", read, lat, lon, scope);
-                Nearme_Helper(Divvy_ALL_Stations, lat, lon, scope);}
+                Nearme_Helper(Divvy_ALL_Stations, lat, lon, scope);}}
 
-        }
         else if (is_stations_command == 0) {
-            Print_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);
-        }
+            Print_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}
+
         else if (is_find_park_command == 0) {
-            Find_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);
-        }
+            Find_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}
     }
 
-    // Free Memory
-    for (int i = 0; i < Divvy_ALL_Bike_Trips->Total_Trips; i++) {
-        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Bike_ID);
-        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Trip_ID);
-        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Start_Station_ID);
-        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].End_Station_ID);
-        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Start_Time);
-    }
-
-    for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
-        free(Divvy_ALL_Stations->Divvy_Station[i].Station_ID);
-        free(Divvy_ALL_Stations->Divvy_Station[i].Name);     
-    }
-
-    free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip);
-    free(Divvy_ALL_Bike_Trips);
-    free(Divvy_ALL_Stations->Divvy_Station);
-    free(Divvy_ALL_Stations);
+    //Free Memory
+    Free_Divvy_ALL_Stations(Divvy_ALL_Stations);
+    Free_Divvy_ALL_Bike_Trips(Divvy_ALL_Bike_Trips);
     free(station_filename);
     free(trip_filename);
 }
