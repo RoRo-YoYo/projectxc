@@ -128,15 +128,15 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
 // Given a latiude, longtitude, and miles scope, return the stations nearby from nearest to farthest. If non found, print 'none found'
 //
 struct Distance_N_Station_Name { // Help with keeping everything when sorting
-    int Distance;
+    double Distance;
     char* Station_Name;
     char* Station_ID;
 
 };
 
 static int compare_function(const void* x, const void* y) { // sorting function
-            struct Distance_N_Station_Name* A = *((struct Distance_N_Station_Name**) x);
-            struct Distance_N_Station_Name* B = *((struct Distance_N_Station_Name**) y); 
+            struct Distance_N_Station_Name* A = ((struct Distance_N_Station_Name*) x);
+            struct Distance_N_Station_Name* B = ((struct Distance_N_Station_Name*) y); 
 
             if (A->Distance < B->Distance) {
                 return -1;}
@@ -147,8 +147,14 @@ static int compare_function(const void* x, const void* y) { // sorting function
 }
 
 static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double lat, double lon, double scope) {
+    if (Divvy_ALL_Stations == NULL) {
+        printf("NULL");
+    }
+    if (Divvy_ALL_Stations->Total_Station == 0) {
+        printf("No value");
+    }
     bool station_found = false;
-    struct Distance_N_Station_Name* nearby_stations = (struct Distance_N_Station_Name*) malloc(Divvy_ALL_Stations->Total_Station * sizeof(struct Distance_N_Station_Name));
+    struct Distance_N_Station_Name* nearby_stations = (struct Distance_N_Station_Name*) malloc( Divvy_ALL_Stations->Total_Station * sizeof(struct Distance_N_Station_Name));
     int nearby_stations_index = 0;
 
     // Go through each station to find distance. If matches scope, then add to Distance_N_Station_Name
@@ -161,17 +167,20 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double 
             station_found = true;
             nearby_stations_index++;}}
 
-    printf("The following stations are within %f of (%f,%f)",scope,lat,lon);
+    printf("The following stations are within %f of (%f,%f)\n",scope,lat,lon);
     if (station_found == false) { // None if found
         printf("none found");}
 
     else {
-        // Sort values from nearest to farthest
+        // Sort values from nearest to farthes
         qsort(nearby_stations, nearby_stations_index, sizeof(struct Distance_N_Station_Name), compare_function);
 
-        // Print the station and the distance
+    //     // Print the station and the distance
         for (int i = 0; i < nearby_stations_index; i++) {
-            printf("station %s (%s): %d miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);}}
+
+            printf("station %s (%s): %f miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);}}
+   
+    free(nearby_stations);        
 }
 
 //
@@ -474,10 +483,16 @@ int main() {
             Starting_Helper(Divvy_ALL_Bike_Trips);
         }
         else if (is_nearme_command == 0) {
-            NULL;
-        }
-        else if (is_stations_command == 0) {
-            Print_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);
+            // Get the other values
+
+            double lat, lon, scope;
+            int read = scanf("%lf %lf %lf", &lat, &lon, &scope);
+            if (read != 3) {
+                printf("FAILED");}
+            else {
+                // printf("Scanned: %d values — lat = %lf, lon = %lf, scope = %lf\n", read, lat, lon, scope);
+                Nearme_Helper(Divvy_ALL_Stations, lat, lon, scope);}
+
         }
         else if (is_find_park_command == 0) {
             NULL;
