@@ -162,6 +162,8 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double 
     // Go through each station to find distance. If matches scope, then add to Distance_N_Station_Name
     for (int i = 0; i < Divvy_ALL_Stations->Total_Station;i++ ) {
         double distance = distBetween2Points(Divvy_ALL_Stations->Divvy_Station[i].Latitude, Divvy_ALL_Stations->Divvy_Station[i].Longtitude, lat, lon);
+        // printf("%f\n", distance);
+    
         if (distance <= scope) {
             nearby_stations[nearby_stations_index].Distance = distance;
             nearby_stations[nearby_stations_index].Station_Name =  Divvy_ALL_Stations->Divvy_Station[i].Name;
@@ -171,21 +173,20 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double 
 
     printf("The following stations are within %f of (%f,%f)\n",scope,lat,lon);
     if (station_found == false) { // None if found
-        printf("none found");}
+        printf("none found\n");}
 
     else {
         // Sort values from nearest to farthes
         qsort(nearby_stations, nearby_stations_index, sizeof(struct Distance_N_Station_Name), compare_function);
 
-    //     // Print the station and the distance
+        // Print the station and the distance
         for (int i = 0; i < nearby_stations_index; i++) {
 
             printf("station %s (%s): %f miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);
-            // free(nearby_stations[i].Station_ID); // Free char* it along the way
-            // free(nearby_stations[i].Station_Name); SHALLOW COPY
-        }}
-   
-    free(nearby_stations);   // free container   
+            // Not freeing inner of nearby_stations_index due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
+            }
+    }
+    free(nearby_stations);   // free outer container   
 }
 
 //
@@ -269,22 +270,19 @@ static void Print_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations,
     // Print each station
     for (int i = 0; i < Divvy_ALL_Stations->Total_Station;i++) {
         printf("%s (%s) @ (%f, %f), %d capacity, %d trips\n",Stations_Info[i].Station_Name, Stations_Info[i].Station_ID,Stations_Info[i].Latitude,Stations_Info[i].Longtitude,Stations_Info[i].Capacity,Stations_Info[i].Total_Bikes);
-    
-        // free(Stations_Info[i].Station_Name); // Free it along the way
-        // free(Stations_Info[i].Station_ID);
+
+    // Not freeing inner of nearby_stations_index due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
+
     }
-
     free(Stations_Info);  // Free Container
-
 }
 
 
 
 
 //
-// Performs a case-sensitive search of the station (given by the user). Assume intput is only one word.
+// Performs a case-sensitive search of the station (given by the user). Assume innput  is only one word. Print stations with matching substring. Else, print none found
 //
-
 
 static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
     // Return the ordered Station
@@ -293,16 +291,23 @@ static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, 
     char input[256]; // DOUBLE CHECK due to array use
 
     scanf("%s", input); // Take in input
-
+    bool found_bool = false;
+    
     // Go through each Station, print if substring is found
     for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++) {
         char* found = strstr(Stations_Info[i].Station_Name, input); 
         if (found != NULL) { // If found, then good to print
-            printf("%s (%s) @ (%f, %f), %d capacity, %d trips\n",Stations_Info[i].Station_Name, Stations_Info[i].Station_ID,Stations_Info[i].Latitude,Stations_Info[i].Longtitude,Stations_Info[i].Capacity,Stations_Info[i].Total_Bikes);}
-        // free(Stations_Info[i].Station_Name); // Free it along the way
-        // free(Stations_Info[i].Station_ID);
-        }
+            printf("%s (%s) @ (%f, %f), %d capacity, %d trips\n",Stations_Info[i].Station_Name, Stations_Info[i].Station_ID,Stations_Info[i].Latitude,Stations_Info[i].Longtitude,Stations_Info[i].Capacity,Stations_Info[i].Total_Bikes);
+            found_bool = true; // If found even atleast one, true
+            }
 
+
+            // Not freeing inner of Stations_Info due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
+        }
+    if ( found_bool == false) { // If none if found, print none found
+        printf("none found\n#");
+    }    
+        
     free(Stations_Info);  // Free container
 }
 
@@ -329,7 +334,9 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
     FILE *station_infile = fopen(station_filename, "r"); // open file
     if (station_infile == NULL) {
         printf("ERROR: File unable to be open Divvy Station file");
-        return Divvy_ALL_Stations;}
+        free(Divvy_ALL_Stations->Divvy_Station);
+        free(Divvy_ALL_Stations);
+        return NULL;}
  
     int file_tracker = 0; // There's 5 item in total
     int index_tracker = 0;
@@ -434,7 +441,9 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
     FILE *trip_infile = fopen(trip_filename,"r"); // open file
     if (trip_infile == NULL) {
         printf("ERROR: File unable to be open Divvy Station file");
-        return 0;}
+        free(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip);
+        free(Divvy_ALL_Bike_Trips);
+        return NULL;}
  
     int file_tracker = 0; // There's 5 item in total
     int index_tracker = 0;
@@ -516,11 +525,18 @@ int main() {
  
   scanf("%s", station_filename);
   struct Divvy_ALL_Stations* Divvy_ALL_Stations = Divvy_ALL_Stations_Helper(station_filename);
+  if (Divvy_ALL_Stations == NULL) { // If failed, exit
+    free(station_filename);
+    return 0;
+  }
 
   char* trip_filename = (char*) malloc (256 * sizeof(char));  // Use dynamic array as required
   scanf("%s", trip_filename);
   struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = Divvy_ALL_Bikes_Helper(trip_filename);
-
+  if (Divvy_ALL_Bike_Trips == NULL){ // If failed, exit
+    free(trip_filename);
+    return 0;
+  }
 
     int is_end_command = 1; // Initiliaze to some number
     while (is_end_command != 0) {
@@ -533,7 +549,7 @@ int main() {
         int is_starting_command = strcmp("starting",command);
         int is_nearme_command = strcmp("nearme",command);
         int is_stations_command = strcmp("stations",command);
-        int is_find_park_command = strcmp("find park",command);
+        int is_find_park_command = strcmp("find",command);
         free(command); // Free for next use
 
         if (is_stats_command == 0) {
