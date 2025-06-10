@@ -354,6 +354,7 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
                 printf("ERROR: fgets is unsuccessful");
                 free(file_value);
                 break;}
+            file_value[strcspn(file_value, "\n")] = '\0'; // Rid of new line    
         }
         else {    
             is_valid = fscanf(station_infile,"%s", file_value);
