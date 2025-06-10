@@ -320,70 +320,6 @@ enum Station_Text_Type {
   Name
 };
 
-// static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filename) {
-//     struct Divvy_ALL_Stations* Divvy_ALL_Stations = (struct Divvy_ALL_Stations*) malloc(sizeof(struct Divvy_ALL_Stations));
-//     Divvy_ALL_Stations->Divvy_Station = (struct Divvy_Station*) malloc(10 * sizeof(struct Divvy_Station));
-//     Divvy_ALL_Stations->Capacity = 10;
-//     Divvy_ALL_Stations->Total_Station = 0;
-
-//     FILE *station_infile = fopen(station_filename, "r"); // open file
-//     if (station_infile == NULL) {
-//         printf("ERROR: File unable to be open Divvy Station file");
-//         return 0;}
- 
-//     int file_tracker = 0; // There's 5 item in total
-//     int index_tracker = 0;
-//     char* file_value;
-//     while (!feof(station_infile)) {
-//         file_value = (char*) malloc(256*sizeof(char));
-//         int is_valid;
-//         size_t len = 0;
-//         if (file_tracker == Name) {
-//             fgets(file_value,256,station_infile);}
-//         else {    
-//             is_valid = fscanf(station_infile,"%s", file_value);}
-
-//         // int is_valid  = fscanf(station_infile,"%s", file_value);
-//         if (is_valid == 0) {
-//             printf("ERROR: scan is unsuccessful");
-//             break;}
-
-//         // If running out of space, double capcity and reallocate
-//         if (index_tracker == Divvy_ALL_Stations->Capacity ) {
-//             Divvy_ALL_Stations->Capacity = Divvy_ALL_Stations->Capacity * 2;
-//             Divvy_ALL_Stations->Divvy_Station = realloc(Divvy_ALL_Stations->Divvy_Station, Divvy_ALL_Stations->Capacity*sizeof(struct Divvy_Station));
-//         }   
-
-//         if (file_tracker == Station_ID) { // Station ID
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Station_ID = file_value;
-//             file_tracker++;}
-
-//         else if (file_tracker == Capacity) { // Capacity 
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Capacity = atoi(file_value);
-//             free(file_value);
-//             file_tracker++;}
-
-//         else if (file_tracker == Latitude) { // Latitude
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Latitude = atof(file_value);
-//             free(file_value); // Since turn into double and can't access char* later on
-//             file_tracker++;}
-
-//         else if (file_tracker == Longtide) { // Longtitude
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Longtitude = atof(file_value);
-//             free(file_value); // Since turn into double and can't access char* later on
-//             file_tracker++;}  
-
-//         else if (file_tracker == Name) { // Name
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Name = file_value;
-//             file_tracker = 0; /// Reset
-//             index_tracker++; // Increase to move to next struct
-//             Divvy_ALL_Stations->Total_Station++; // increase size
-//         }   
-//     } 
-    
-//     return Divvy_ALL_Stations;
-// }
-
 static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filename) {
     struct Divvy_ALL_Stations* Divvy_ALL_Stations = (struct Divvy_ALL_Stations*) malloc(sizeof(struct Divvy_ALL_Stations));
     Divvy_ALL_Stations->Divvy_Station = (struct Divvy_Station*) malloc(10 * sizeof(struct Divvy_Station));
@@ -393,35 +329,44 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
     FILE *station_infile = fopen(station_filename, "r"); // open file
     if (station_infile == NULL) {
         printf("ERROR: File unable to be open Divvy Station file");
-        return 0;}
+        return Divvy_ALL_Stations;}
  
     int file_tracker = 0; // There's 5 item in total
     int index_tracker = 0;
-    char* file_value;
     while (!feof(station_infile)) {
-        file_value = (char*) malloc(256*sizeof(char));
+        char* file_value = (char*) calloc(256,sizeof(char));
         int is_valid;
 
+        if (feof(station_infile)) {
+            free(file_value);
+            break;}
 
+        // Ensure allocated file name gets free oif hit the end of file
         if (file_tracker == Name) {
             if (fgets(file_value,256,station_infile) == NULL) {
+                printf("ERROR: fgets is unsuccessful");
                 free(file_value);
-                continue;}
+                break;}
         }
         else {    
-            is_valid = fscanf(station_infile,"%s", file_value);}
+            is_valid = fscanf(station_infile,"%s", file_value);
+            if (is_valid == 0 ){
+                printf("ERROR: scan is unsuccessful");
+                free(file_value);
+                if (feof(station_infile)) {
+                     break;  // Hit EOF
+                }
+                continue;}
 
-        if (is_valid == 0 ){
-            free(file_value);
-            continue;
-        }    
-
+            if (feof(station_infile)) {
+                free(file_value);
+                break;
+            }    
+        }
+  
         int length = strlen(file_value);
         length = length + 1; // Plus 1 for null terminator
 
-        if (is_valid == 0) {
-            printf("ERROR: scan is unsuccessful");
-            break;}
 
         // If running out of space, double capcity and reallocate
         if (index_tracker == Divvy_ALL_Stations->Capacity ) {
@@ -451,7 +396,6 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
             file_tracker++;}  
 
         else if (file_tracker == Name) { // Name
-            // Divvy_ALL_Stations->Divvy_Station[index_tracker].Name = file_value;
             Divvy_ALL_Stations->Divvy_Station[index_tracker].Name =  (char*) malloc(length*sizeof(char));
             strcpy(Divvy_ALL_Stations->Divvy_Station[index_tracker].Name, file_value);
             free(file_value); 
@@ -467,65 +411,6 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
     return Divvy_ALL_Stations;
 }
 
-// static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filename) {
-//     struct Divvy_ALL_Stations* Divvy_ALL_Stations = (struct Divvy_ALL_Stations*) malloc(sizeof(struct Divvy_ALL_Stations));
-//     Divvy_ALL_Stations->Divvy_Station = (struct Divvy_Station*) malloc(10 * sizeof(struct Divvy_Station));
-//     Divvy_ALL_Stations->Capacity = 10;
-//     Divvy_ALL_Stations->Total_Station = 0;
-
-//     FILE *station_infile = fopen(station_filename, "r"); // open file
-//     if (station_infile == NULL) {
-//         printf("ERROR: File unable to be open Divvy Station file");
-//         return 0;}
- 
-//     int file_tracker = 0; // There's 5 item in total
-//     int index_tracker = 0;
-
-//     while (!feof(station_infile)) {
-//         char file_value[256];
-//         int is_valid;
-//         size_t len = 0;
-//         if (file_tracker == Name) {
-//             fgets(file_value,256,station_infile);}
-//         else {    
-//             is_valid = fscanf(station_infile,"%s", file_value);}
-
-//         if (is_valid == 0) {
-//             printf("ERROR: scan is unsuccessful");
-//             break;}
-
-//         // If running out of space, double capcity and reallocate
-//         if (index_tracker == Divvy_ALL_Stations->Capacity ) {
-//             Divvy_ALL_Stations->Capacity = Divvy_ALL_Stations->Capacity * 2;
-//             Divvy_ALL_Stations->Divvy_Station = realloc(Divvy_ALL_Stations->Divvy_Station, Divvy_ALL_Stations->Capacity*sizeof(struct Divvy_Station));
-//         }   
-
-//         if (file_tracker == Station_ID) { // Station ID
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Station_ID = file_value;
-//             file_tracker++;}
-
-//         else if (file_tracker == Capacity) { // Capacity 
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Capacity = atoi(file_value);
-//             file_tracker++;}
-
-//         else if (file_tracker == Latitude) { // Latitude
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Latitude = atof(file_value);
-//             file_tracker++;}
-
-//         else if (file_tracker == Longtide) { // Longtitude
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Longtitude = atof(file_value);
-//             file_tracker++;}  
-
-//         else if (file_tracker == Name) { // Name
-//             Divvy_ALL_Stations->Divvy_Station[index_tracker].Name = file_value;
-//             file_tracker = 0; /// Reset
-//             index_tracker++; // Increase to move to next struct
-//             Divvy_ALL_Stations->Total_Station++; // increase size
-//         }   
-//     } 
-    
-//     return Divvy_ALL_Stations;
-// }
 
 //
 // Access Divvy Bike Trip file and put content into Divvy_All_Stations Struct
@@ -539,70 +424,6 @@ enum Bike_Trip_Text_Type {
   Trip_Duration,
   Start_Time
 };
-
-// static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) {
-//     struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = (struct Divvy_ALL_Bike_Trips*) malloc(sizeof(struct Divvy_ALL_Bike_Trips));
-//     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = (struct Divvy_Bike_Trip*) malloc(10* sizeof(struct Divvy_Bike_Trip));
-//     Divvy_ALL_Bike_Trips->Capacity = 10;
-//     Divvy_ALL_Bike_Trips->Total_Trips = 0;
-    
-//     FILE *trip_infile = fopen(trip_filename,"r"); // open file
-//     if (trip_infile == NULL) {
-//         printf("ERROR: File unable to be open Divvy Station file");
-//         return 0;}
- 
-//     int file_tracker = 0; // There's 5 item in total
-//     int index_tracker = 0;
-
-//     while (!feof(trip_infile)) {
-//         char* file_value = (char*) malloc(256*sizeof(char));
-//         int is_valid = fscanf(trip_infile,"%s", file_value);
-
-//         if (is_valid == 0) {
-//             printf("ERROR: scan is unsuccessful");
-//             free(file_value);
-//             break;}
-  
-//         // If running out of space, double capcity and reallocate
-//         if (index_tracker >= Divvy_ALL_Bike_Trips->Capacity ) {
-//             Divvy_ALL_Bike_Trips->Capacity = Divvy_ALL_Bike_Trips->Capacity * 2;
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = realloc(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip, Divvy_ALL_Bike_Trips->Capacity*sizeof(struct Divvy_Bike_Trip));
-//         }   
-
-//         if (file_tracker == Trip_ID) { 
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_ID = file_value;
-//             file_tracker++;}
-
-//         else if (file_tracker == Bike_ID) { 
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Bike_ID = file_value;
-//             file_tracker++;}
-
-//         else if (file_tracker == Start_Station_ID ){ 
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Station_ID = file_value;
-//             file_tracker++;}
-
-//         else if (file_tracker == End_Station_ID) { 
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].End_Station_ID = file_value;
-//             file_tracker++;}  
-
-//         else if (file_tracker == Trip_Duration) { 
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_Duraction = atoi(file_value);
-//             file_tracker++;
-//             free(file_value);}   
-
-//         else if (file_tracker == Start_Time) { // Name
-//             Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Time = file_value;
-//             file_tracker = 0; /// Reset
-//             index_tracker++; // Increase to move to next struct
-//             Divvy_ALL_Bike_Trips->Total_Trips++; // increase size
-//         }   
-//         else {
-//             free(file_value); // free since not use at all
-//         }
-//     } 
-//     return Divvy_ALL_Bike_Trips;
-// }
-
 
 static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) {
     struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = (struct Divvy_ALL_Bike_Trips*) malloc(sizeof(struct Divvy_ALL_Bike_Trips));
@@ -619,17 +440,24 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
     int index_tracker = 0;
 
     while (!feof(trip_infile)) {
-        char* file_value = (char*) malloc(256*sizeof(char));
+        char* file_value = (char*) calloc(256, sizeof(char));
         int is_valid = fscanf(trip_infile,"%s", file_value);
 
+        // Ensure allocated file name gets free oif hit the end of file
+        if (feof(trip_infile)) {
+            free(file_value);
+            break;}
 
         if (is_valid == 0) {
             printf("ERROR: scan is unsuccessful");
             free(file_value);
-            break;}
+            if (feof(trip_infile)) {
+                break;  // Hit EOF, exit cleanly
+            }
+            continue;}
 
-        int length = strlen(file_value);
-        length = length + 1; // Plus i for null terminator  
+        int length = strlen(file_value) + 1;  // String length plus 1 for null terminator 
+        // length = length + 1; 
 
         // If running out of space, double capcity and reallocate
         if (index_tracker >= Divvy_ALL_Bike_Trips->Capacity ) {
@@ -684,19 +512,19 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
 
 int main() {
     
-  char* station_filename = (char*) malloc (256 * sizeof(char));  // DOUBLE CHECK due to array use
+  char* station_filename = (char*) malloc (256 * sizeof(char));  // Use dynamic array as required
  
   scanf("%s", station_filename);
   struct Divvy_ALL_Stations* Divvy_ALL_Stations = Divvy_ALL_Stations_Helper(station_filename);
 
-  char* trip_filename = (char*) malloc (256 * sizeof(char));  // DOUBLE CHECK due to array use
+  char* trip_filename = (char*) malloc (256 * sizeof(char));  // Use dynamic array as required
   scanf("%s", trip_filename);
   struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = Divvy_ALL_Bikes_Helper(trip_filename);
 
-    // char command[20];
+
     int is_end_command = 1; // Initiliaze to some number
     while (is_end_command != 0) {
-        char* command = (char*) malloc(20 * sizeof(char)); // Allocate for command
+        char* command = (char*) malloc(20 * sizeof(char)); // Allocate for command; Use dynamic array as required
         printf("Enter command (# to stop)>\n");
         scanf("%s",command);
         is_end_command = strcmp("#",command);
@@ -706,7 +534,7 @@ int main() {
         int is_nearme_command = strcmp("nearme",command);
         int is_stations_command = strcmp("stations",command);
         int is_find_park_command = strcmp("find park",command);
-        free(command);
+        free(command); // Free for next use
 
         if (is_stats_command == 0) {
             Stats_Helper(Divvy_ALL_Bike_Trips, Divvy_ALL_Stations);
