@@ -148,13 +148,13 @@ static int compare_function(const void* x, const void* y) { // sorting function
                 return 0;}
 }
 
-static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double lat, double lon, double scope) {
-    if (Divvy_ALL_Stations == NULL) {
-        printf("NULL");
-    }
-    if (Divvy_ALL_Stations->Total_Station == 0) {
-        printf("No value");
-    }
+static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations) {
+    // Get lat, lon, and scope input
+    double lat, lon, scope;
+    int read = scanf("%lf %lf %lf", &lat, &lon, &scope);
+    if (read != 3) {
+        printf("FAILED");}
+
     bool station_found = false;
     struct Distance_N_Station_Name* nearby_stations = (struct Distance_N_Station_Name*) malloc( Divvy_ALL_Stations->Total_Station * sizeof(struct Distance_N_Station_Name));
     int nearby_stations_index = 0;
@@ -171,7 +171,7 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, double 
             station_found = true;
             nearby_stations_index++;}}
 
-    printf("The following stations are within %f of (%f,%f)\n",scope,lat,lon);
+    printf("The following stations are within %g of (%g,%g)\n",scope,lat,lon);
     if (station_found == false) { // None if found
         printf("none found\n");}
 
@@ -584,6 +584,8 @@ int main() {
         char* command = (char*) malloc(20 * sizeof(char)); // Allocate for command; Use dynamic array as required
         printf("Enter command (# to stop)>\n");
         scanf("%s",command);
+
+        // Compare input with preexisitng command
         is_end_command = strcmp("#",command);
         int is_stats_command = strcmp("stats",command);
         int is_durations_command = strcmp("durations",command);
@@ -603,13 +605,14 @@ int main() {
             Starting_Helper(Divvy_ALL_Bike_Trips);}
 
         else if (is_nearme_command == 0) {
-            double lat, lon, scope;
-            int read = scanf("%lf %lf %lf", &lat, &lon, &scope);
-            if (read != 3) {
-                printf("FAILED");}
-            else {
-                // printf("Scanned: %d values — lat = %lf, lon = %lf, scope = %lf\n", read, lat, lon, scope);
-                Nearme_Helper(Divvy_ALL_Stations, lat, lon, scope);}}
+            // double lat, lon, scope;
+            // int read = scanf("%lf %lf %lf", &lat, &lon, &scope);
+            // if (read != 3) {
+            //     printf("FAILED");}
+            // else {
+                Nearme_Helper(Divvy_ALL_Stations);
+            // }
+            }
 
         else if (is_stations_command == 0) {
             Print_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}
