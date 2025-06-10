@@ -423,7 +423,7 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
 
 
 //
-// Access Divvy Bike Trip file and put content into Divvy_All_Stations Struct
+// Access Divvy Bike Trip file and put content into Divvy_All_Bikes Struct
 //
 
 enum Bike_Trip_Text_Type {
@@ -434,6 +434,56 @@ enum Bike_Trip_Text_Type {
   Trip_Duration,
   Start_Time
 };
+
+// Handle the act of assigning value to the indiviual structs of Divvy_ALL_Bike_Trips (outer and inner)
+static void Assigning_Value_Divvy_ALL_Bike_Trips( struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips, char* file_value, int* file_tracker, int*index_tracker){
+   
+    int length = strlen(file_value) + 1; 
+        if (*index_tracker >= Divvy_ALL_Bike_Trips->Capacity ) {
+            Divvy_ALL_Bike_Trips->Capacity = Divvy_ALL_Bike_Trips->Capacity * 2;
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = realloc(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip, Divvy_ALL_Bike_Trips->Capacity*sizeof(struct Divvy_Bike_Trip)); }   
+
+        if (*file_tracker == Trip_ID) { 
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Trip_ID = (char*) malloc(length*sizeof(char));
+            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Trip_ID, file_value);
+            free(file_value);
+            (*file_tracker)++;}
+
+        else if (*file_tracker == Bike_ID) { 
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Bike_ID = (char*) malloc(length*sizeof(char));
+            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Bike_ID, file_value);
+            free(file_value);
+            (*file_tracker)++;}
+
+        else if (*file_tracker == Start_Station_ID ){ 
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Start_Station_ID= (char*) malloc(length*sizeof(char));
+            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Start_Station_ID, file_value);
+            free(file_value);            
+            (*file_tracker)++;}
+
+        else if (*file_tracker == End_Station_ID) { 
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].End_Station_ID= (char*) malloc(length*sizeof(char));
+            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].End_Station_ID, file_value);
+            free(file_value);            
+            (*file_tracker)++;}  
+
+        else if (*file_tracker == Trip_Duration) { 
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Trip_Duraction = atoi(file_value);
+            (*file_tracker)++;
+            free(file_value);}   
+
+        else if (*file_tracker == Start_Time) { // Name
+            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Start_Time = (char*) malloc(length*sizeof(char));
+            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Start_Time, file_value);
+            free(file_value);  
+            (*file_tracker) = 0; /// Reset
+            (*index_tracker)++; // Increase to move to next struct
+            Divvy_ALL_Bike_Trips->Total_Trips++; // increase size
+        }   
+        else {
+            free(file_value); // free since not use at all
+        }    
+}
 
 static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) {
     struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = (struct Divvy_ALL_Bike_Trips*) malloc(sizeof(struct Divvy_ALL_Bike_Trips));
@@ -468,55 +518,54 @@ static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) 
             }
             continue;}
 
-        int length = strlen(file_value) + 1;  // String length plus 1 for null terminator 
-        // length = length + 1; 
+        Assigning_Value_Divvy_ALL_Bike_Trips(Divvy_ALL_Bike_Trips,file_value,&file_tracker,&index_tracker);
+        // int length = strlen(file_value) + 1;  // String length plus 1 for null terminator 
 
         // If running out of space, double capcity and reallocate
-        if (index_tracker >= Divvy_ALL_Bike_Trips->Capacity ) {
-            Divvy_ALL_Bike_Trips->Capacity = Divvy_ALL_Bike_Trips->Capacity * 2;
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = realloc(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip, Divvy_ALL_Bike_Trips->Capacity*sizeof(struct Divvy_Bike_Trip));
-        }   
+        // if (index_tracker >= Divvy_ALL_Bike_Trips->Capacity ) {
+        //     Divvy_ALL_Bike_Trips->Capacity = Divvy_ALL_Bike_Trips->Capacity * 2;
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip = realloc(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip, Divvy_ALL_Bike_Trips->Capacity*sizeof(struct Divvy_Bike_Trip)); }   
 
-        if (file_tracker == Trip_ID) { 
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_ID = (char*) malloc(length*sizeof(char));
-            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_ID, file_value);
-            free(file_value);
-            file_tracker++;}
+        // if (file_tracker == Trip_ID) { 
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_ID = (char*) malloc(length*sizeof(char));
+        //     strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_ID, file_value);
+        //     free(file_value);
+        //     file_tracker++;}
 
-        else if (file_tracker == Bike_ID) { 
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Bike_ID = (char*) malloc(length*sizeof(char));
-            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Bike_ID, file_value);
-            free(file_value);
-            file_tracker++;}
+        // else if (file_tracker == Bike_ID) { 
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Bike_ID = (char*) malloc(length*sizeof(char));
+        //     strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Bike_ID, file_value);
+        //     free(file_value);
+        //     file_tracker++;}
 
-        else if (file_tracker == Start_Station_ID ){ 
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Station_ID= (char*) malloc(length*sizeof(char));
-            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Station_ID, file_value);
-            free(file_value);            
-            file_tracker++;}
+        // else if (file_tracker == Start_Station_ID ){ 
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Station_ID= (char*) malloc(length*sizeof(char));
+        //     strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Station_ID, file_value);
+        //     free(file_value);            
+        //     file_tracker++;}
 
-        else if (file_tracker == End_Station_ID) { 
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].End_Station_ID= (char*) malloc(length*sizeof(char));
-            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].End_Station_ID, file_value);
-            free(file_value);            
-            file_tracker++;}  
+        // else if (file_tracker == End_Station_ID) { 
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].End_Station_ID= (char*) malloc(length*sizeof(char));
+        //     strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].End_Station_ID, file_value);
+        //     free(file_value);            
+        //     file_tracker++;}  
 
-        else if (file_tracker == Trip_Duration) { 
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_Duraction = atoi(file_value);
-            file_tracker++;
-            free(file_value);}   
+        // else if (file_tracker == Trip_Duration) { 
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Trip_Duraction = atoi(file_value);
+        //     file_tracker++;
+        //     free(file_value);}   
 
-        else if (file_tracker == Start_Time) { // Name
-            Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Time = (char*) malloc(length*sizeof(char));
-            strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Time, file_value);
-            free(file_value);  
-            file_tracker = 0; /// Reset
-            index_tracker++; // Increase to move to next struct
-            Divvy_ALL_Bike_Trips->Total_Trips++; // increase size
-        }   
-        else {
-            free(file_value); // free since not use at all
-        }
+        // else if (file_tracker == Start_Time) { // Name
+        //     Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Time = (char*) malloc(length*sizeof(char));
+        //     strcpy(Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[index_tracker].Start_Time, file_value);
+        //     free(file_value);  
+        //     file_tracker = 0; /// Reset
+        //     index_tracker++; // Increase to move to next struct
+        //     Divvy_ALL_Bike_Trips->Total_Trips++; // increase size
+        // }   
+        // else {
+        //     free(file_value); // free since not use at all
+        // }
     } 
     fclose(trip_infile);
     return Divvy_ALL_Bike_Trips;
