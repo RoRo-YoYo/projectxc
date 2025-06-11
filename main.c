@@ -631,8 +631,7 @@ int main() {
         else if (is_find_park_command == 0) {
             Find_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}
         else {printf("** Invalid command, try again...\n\n");}}
-
-
+        
     printf("\n");
     printf("** Done **\n");
 
