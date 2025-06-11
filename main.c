@@ -44,7 +44,7 @@ struct Divvy_Bike_Trip {
     char* Bike_ID;
     char* Start_Station_ID;
     char* End_Station_ID;
-    int Trip_Duraction;
+    int Trip_Duration;
     char* Start_Time;
 };
 
@@ -53,15 +53,15 @@ struct Divvy_Bike_Trip {
 //
 
 static void Stats_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips, struct Divvy_ALL_Stations* Divvy_ALL_Stations){
-    printf("station: %d\n",Divvy_ALL_Stations->Total_Station);
-    printf("trips: %d\n",Divvy_ALL_Bike_Trips->Total_Trips);
+    printf("  stations: %d\n",Divvy_ALL_Stations->Total_Station);
+    printf("  trips: %d\n",Divvy_ALL_Bike_Trips->Total_Trips);
 
     int bike_capacity_counter = 0;
     for (int i = 0; i < Divvy_ALL_Stations->Total_Station; i++ ) {
         bike_capacity_counter = bike_capacity_counter + Divvy_ALL_Stations->Divvy_Station[i].Capacity;
     }
 
-    printf("total bike capacity: %d\n",bike_capacity_counter);
+    printf("  total bike capacity: %d\n\n",bike_capacity_counter);
 }
 
 
@@ -76,7 +76,7 @@ static void Durations_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips){
     int above_5hrs_counter = 0;
 
     for (int i = 0; i < Divvy_ALL_Bike_Trips->Total_Trips; i++ ) {
-        int duration = Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Trip_Duraction;
+        int duration = Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[i].Trip_Duration;
         if (duration <= 1800) {
             below_30_min_counter = below_30_min_counter + 1;}
 
@@ -92,11 +92,11 @@ static void Durations_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips){
         else if (duration > (5*60*60)) {
             above_5hrs_counter = above_5hrs_counter + 1;}}
 
-    printf("trips <= 30 mins: %d\n",below_30_min_counter);
-    printf("trips 30..60 mins: %d\n",between_30_min_N_60_min_counter);
-    printf("trips 1-2 hrs: %d\n",between_1hrs_N_2hrs_counter);
-    printf("trips 2-5 hrs: %d\n",between_2hrs_N_5hrs_counter);
-    printf("trips > 5 hrs: %d\n",above_5hrs_counter);
+    printf("  trips <= 30 mins: %d\n",below_30_min_counter);
+    printf("  trips 30..60 mins: %d\n",between_30_min_N_60_min_counter);
+    printf("  trips 1-2 hrs: %d\n",between_1hrs_N_2hrs_counter);
+    printf("  trips 2-5 hrs: %d\n",between_2hrs_N_5hrs_counter);
+    printf("  trips > 5 hrs: %d\n\n",above_5hrs_counter);
 }
 
 //
@@ -125,8 +125,8 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
 
     // Go through historgram and print out hours and the counts    
     for (int i = 0; i < 24; i++) {
-        printf("%d : %d \n", Histogram_Start_Time[i].hour, Histogram_Start_Time[i].count);}
-    
+        printf("  %d: %d \n", Histogram_Start_Time[i].hour, Histogram_Start_Time[i].count);}
+    printf("\n");
     free(Histogram_Start_Time);    
 }
 
@@ -176,9 +176,9 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations) {
             station_found = true;
             nearby_stations_index++;}}
 
-    printf("The following stations are within %g of (%g,%g)\n",scope,lat,lon);
+    printf("  The following stations are within %g miles of (%g,%g):\n",scope,lat,lon);
     if (station_found == false) { // None if found
-        printf("none found\n");}
+        printf("  none found\n\n");}
 
     else {
         // Sort values from nearest to farthes
@@ -187,9 +187,10 @@ static void Nearme_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations) {
         // Print the station and the distance
         for (int i = 0; i < nearby_stations_index; i++) {
 
-            printf("station %s (%s): %f miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);
+            printf("  station %s (%s): %f miles\n", nearby_stations[i].Station_ID,nearby_stations[i].Station_Name, nearby_stations[i].Distance);
             // Not freeing inner of nearby_stations_index due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
             }
+        printf("\n");
     }
     free(nearby_stations);   // free outer container   
 }
@@ -275,6 +276,7 @@ static void Print_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations,
         printf("%s (%s) @ (%f, %f), %d capacity, %d trips\n",Stations_Info[i].Station_Name, Stations_Info[i].Station_ID,Stations_Info[i].Latitude,Stations_Info[i].Longtitude,Stations_Info[i].Capacity,Stations_Info[i].Total_Bikes);
         // Not freeing inner of nearby_stations_index due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
     }
+    printf("\n");
     free(Stations_Info);  // Free Container
 }
 
@@ -302,7 +304,8 @@ static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, 
             // Not freeing inner of Stations_Info due to being a shallow copy of Divvy_ALL_Stations. Handles during freeing of Divvy_ALL_Stations
         }
     if ( found_bool == false) { // If none if found, print none found
-        printf("none found\n");}
+        printf("  none found\n");}
+    printf("\n");
 
     free(input); // free allocation input
     free(Stations_Info);  // Free container
@@ -325,7 +328,7 @@ enum Station_Text_Type {
 
 // Handle the act of assigning value to the indiviual structs of Divvy_ALL_Bike_Trips (outer and inner)
 static void Assigning_Value_Divvy_All_Stations(struct Divvy_ALL_Stations* Divvy_ALL_Stations, char* file_value, int* file_tracker, int*index_tracker) {
- 
+    
     int length = strlen(file_value) + 1; // Plus 1 for null terminator
 
     // If running out of space, double capcity and reallocate
@@ -357,8 +360,15 @@ static void Assigning_Value_Divvy_All_Stations(struct Divvy_ALL_Stations* Divvy_
         (*file_tracker)++;}  
 
     else if (*file_tracker == Name) { // Name
-        Divvy_ALL_Stations->Divvy_Station[*index_tracker].Name =  (char*) malloc(length*sizeof(char));
-        strcpy(Divvy_ALL_Stations->Divvy_Station[*index_tracker].Name, file_value);
+        file_value[strcspn(file_value, "\n")] = '\0'; // Rid of new line 
+
+        int leading_spaces = strspn(file_value, " \t"); // Rid of initial leading space
+        char* trimmed_name = file_value + leading_spaces;
+
+        int trimmed_length = strlen(trimmed_name) + 1;
+
+        Divvy_ALL_Stations->Divvy_Station[*index_tracker].Name =  (char*) malloc(trimmed_length*sizeof(char));
+        strcpy(Divvy_ALL_Stations->Divvy_Station[*index_tracker].Name, trimmed_name);
         free(file_value); 
         (*file_tracker) = 0; /// Reset
         (*index_tracker)++; // Increase to move to next struct
@@ -399,7 +409,8 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
                 printf("ERROR: fgets is unsuccessful");
                 free(file_value);
                 break;}
-            file_value[strcspn(file_value, "\n")] = '\0'; } // Rid of new line  
+         } 
+             
         else {    
             is_valid = fscanf(station_infile,"%s", file_value);
             if (is_valid == 0 ){
@@ -469,7 +480,7 @@ static void Assigning_Value_Divvy_ALL_Bike_Trips(struct Divvy_ALL_Bike_Trips* Di
         (*file_tracker)++;}  
 
     else if (*file_tracker == Trip_Duration) { 
-         Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Trip_Duraction = atoi(file_value);
+         Divvy_ALL_Bike_Trips->Divvy_Bike_Trip[*index_tracker].Trip_Duration = atoi(file_value);
         (*file_tracker)++;
         free(file_value);}   
 
@@ -570,13 +581,15 @@ static void Free_Divvy_ALL_Bike_Trips(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bik
 int main() {
     
   char* station_filename = (char*) malloc (256 * sizeof(char));  // Get station file from user; Use dynamic array as required
- 
+  printf("** Divvy Bike Data Analysis **\n\n");
+  printf("Please enter name of stations file>\n");
   scanf("%s", station_filename); 
   struct Divvy_ALL_Stations* Divvy_ALL_Stations = Divvy_ALL_Stations_Helper(station_filename); // Create Divvy_ALL_Stations
   if (Divvy_ALL_Stations == NULL) { // If failed, exit
     free(station_filename);
     return 0;}
 
+  printf("Please enter name of bike trips file>\n");
   char* trip_filename = (char*) malloc (256 * sizeof(char));  // Get trip file from user; Use dynamic array as required
   scanf("%s", trip_filename);
   struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips = Divvy_ALL_Bikes_Helper(trip_filename); // Create Divvy_ALL_Bike_Trips
@@ -616,7 +629,12 @@ int main() {
             Print_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}
 
         else if (is_find_park_command == 0) {
-            Find_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}}
+            Find_Stations_Helper(Divvy_ALL_Stations,Divvy_ALL_Bike_Trips);}
+        else {printf("** Invalid command, try again...\n\n");}}
+
+
+    printf("\n");
+    printf("** Done **\n");
 
     //Free Memory
     Free_Divvy_ALL_Stations(Divvy_ALL_Stations);
