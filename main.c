@@ -125,7 +125,8 @@ static void Starting_Helper(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips) {
 
     // Go through historgram and print out hours and the counts    
     for (int i = 0; i < 24; i++) {
-        printf("  %d: %d\n", Histogram_Start_Time[i].hour, Histogram_Start_Time[i].count);}
+        printf("  %d: %d\n", Histogram_Start_Time[i].hour, Histogram_Start_Time[i].count);
+    }
     printf("\n");
     free(Histogram_Start_Time);    
 }
@@ -305,6 +306,7 @@ static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, 
         }
     if ( found_bool == false) { // If none if found, print none found
         printf("  none found\n");}
+        
     printf("\n");
 
     free(input); // free allocation input
@@ -317,18 +319,18 @@ static void Find_Stations_Helper(struct Divvy_ALL_Stations* Divvy_ALL_Stations, 
 // Access Divvy Station file and put content into Divvy_All_Stations Struct
 //
 
-// Help with detemring what struct we are in during value assignment
-enum Station_Text_Type {
-  Station_ID,
-  Capacity,
-  Latitude,
-  Longtide,
-  Name
-};
 
 // Handle the act of assigning value to the indiviual structs of Divvy_ALL_Bike_Trips (outer and inner)
 static void Assigning_Value_Divvy_All_Stations(struct Divvy_ALL_Stations* Divvy_ALL_Stations, char* file_value, int* file_tracker, int*index_tracker) {
     
+    // Help with detemring what struct we are in during value assignment. Declared within function scope to avoid global variable
+    enum Station_Text_Type {
+    Station_ID,
+    Capacity,
+    Latitude,
+    Longtide,
+    Name};
+
     int length = strlen(file_value) + 1; // Plus 1 for null terminator
 
     // If running out of space, double capcity and reallocate
@@ -372,14 +374,23 @@ static void Assigning_Value_Divvy_All_Stations(struct Divvy_ALL_Stations* Divvy_
         free(file_value); 
         (*file_tracker) = 0; /// Reset
         (*index_tracker)++; // Increase to move to next struct
-        Divvy_ALL_Stations->Total_Station++; // increase size
-    }   
+        Divvy_ALL_Stations->Total_Station++;} // increase size
+
     else {
         free(file_value); } // free since not in use    
 }
 
 // Get the filename and create Divvy_ALL_Stations
 static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filename) {
+    // Help with detemring what struct we are in during value assignment. Declared within function scope
+    enum Station_Text_Type {
+    Station_ID,
+    Capacity,
+    Latitude,
+    Longtide,
+    Name
+    };
+  
     // Initialize Divvy_ALL_Stations
     struct Divvy_ALL_Stations* Divvy_ALL_Stations = (struct Divvy_ALL_Stations*) malloc(sizeof(struct Divvy_ALL_Stations));
     Divvy_ALL_Stations->Divvy_Station = (struct Divvy_Station*) malloc(10 * sizeof(struct Divvy_Station));
@@ -434,19 +445,19 @@ static struct Divvy_ALL_Stations* Divvy_ALL_Stations_Helper(char* station_filena
 // Access Divvy Bike Trip file and put content into Divvy_All_Bikes Struct
 //
 
-// Help with determining what struct we are in during value assignment
-enum Bike_Trip_Text_Type {
-  Trip_ID,
-  Bike_ID,
-  Start_Station_ID,
-  End_Station_ID,
-  Trip_Duration,
-  Start_Time
-};
 
 // Handle the act of assigning value to the indiviual structs of Divvy_ALL_Bike_Trips (outer and inner)
 static void Assigning_Value_Divvy_ALL_Bike_Trips(struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bike_Trips, char* file_value, int* file_tracker, int*index_tracker){
     
+    // Help with determining what struct we are in during value assignment. Declared within scope to avoid global variable
+    enum Bike_Trip_Text_Type {
+    Trip_ID,
+    Bike_ID,
+    Start_Station_ID,
+    End_Station_ID,
+    Trip_Duration,
+    Start_Time};    
+
     int length = strlen(file_value) + 1; // Plus 1 for null terminator
 
     // If run out of space, double capacity
@@ -490,11 +501,11 @@ static void Assigning_Value_Divvy_ALL_Bike_Trips(struct Divvy_ALL_Bike_Trips* Di
         free(file_value);  
         (*file_tracker) = 0; /// Reset since were are now moving to the next line
         (*index_tracker)++; // Increase to move to next struct
-        Divvy_ALL_Bike_Trips->Total_Trips++; // increase size
-    }   
+        Divvy_ALL_Bike_Trips->Total_Trips++;} // increase size
+    
         else {
-            free(file_value); // free since not use at all
-        }    
+            free(file_value);} // free since not use at all
+          
 }
 // Get the filename and create Divvy_ALL_Bike_Trips
 static struct Divvy_ALL_Bike_Trips* Divvy_ALL_Bikes_Helper(char* trip_filename) {
